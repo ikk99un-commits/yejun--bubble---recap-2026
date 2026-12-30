@@ -1852,9 +1852,51 @@
     letter-spacing: -0.02em !important;
     -webkit-font-smoothing: antialiased !important;
   }
+
+  /* BGM Toggle Button */
+  .bgm-btn {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+    z-index: 900;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(136, 185, 242, 0.55);
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #4a8ef0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 12px rgba(62, 118, 210, 0.16);
+    cursor: pointer;
+    transition: transform .15s ease, background .15s ease, color .15s ease, border-color .15s ease;
+    padding: 0;
+  }
+  .bgm-btn:active { transform: scale(0.92); }
+  .bgm-btn.playing {
+    background: #6ab6f5;
+    color: #ffffff;
+    border-color: #6ab6f5;
+    box-shadow: 0 4px 14px rgba(74, 142, 240, 0.28);
+  }
+  .bgm-btn.playing svg {
+    animation: bgmFloat 1.8s ease-in-out infinite;
+  }
+  @keyframes bgmFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-1.5px) scale(1.06); }
+  }
 </style>
 </head>
 <body>
+  <button type="button" class="bgm-btn" id="bgmToggle" aria-label="BGM 재생/정지" title="BGM">
+    <svg id="bgmIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    <svg id="bgmIconOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+  </button>
+  <audio id="bgmAudio" src="bgm-main.mp3" loop preload="auto"></audio>
   <div class="sky" aria-hidden="true">
     <img class="sky-rabbit r1" src="rabbit.png" alt="">
     <img class="sky-rabbit r2" src="rabbit.png" alt="">
@@ -2636,6 +2678,66 @@
 
   // Audio player state
   const audioEl = new Audio();
+  // --- Background Music Controller ---
+  const bgmEl = document.getElementById('bgmAudio');
+  const bgmToggle = document.getElementById('bgmToggle');
+  const bgmIconOn = document.getElementById('bgmIconOn');
+  const bgmIconOff = document.getElementById('bgmIconOff');
+  if (bgmEl) bgmEl.volume = 0.36;
+  let bgmUserEnabled = false;
+  let bgmPausedBySong = false;
+
+  function syncBgmUi() {
+    if (!bgmToggle || !bgmEl) return;
+    const isOn = !bgmEl.paused && !bgmEl.ended;
+    bgmToggle.classList.toggle('playing', isOn);
+    if (bgmIconOn) bgmIconOn.style.display = isOn ? 'block' : 'none';
+    if (bgmIconOff) bgmIconOff.style.display = isOn ? 'none' : 'block';
+  }
+  function startBgm() {
+    if (!bgmEl) return;
+    bgmUserEnabled = true;
+    bgmPausedBySong = false;
+    if (!audioEl.paused) {
+      bgmPausedBySong = true;
+      syncBgmUi();
+      return;
+    }
+    bgmEl.play().then(syncBgmUi).catch(syncBgmUi);
+  }
+  function stopBgmByUser() {
+    if (!bgmEl) return;
+    bgmUserEnabled = false;
+    bgmPausedBySong = false;
+    bgmEl.pause();
+    syncBgmUi();
+  }
+  if (bgmToggle) {
+    bgmToggle.addEventListener('click', () => {
+      if (bgmEl && !bgmEl.paused) stopBgmByUser();
+      else startBgm();
+    });
+  }
+  if (bgmEl) {
+    bgmEl.addEventListener('play', syncBgmUi);
+    bgmEl.addEventListener('pause', syncBgmUi);
+  }
+  // Automatically pause BGM during song preview and resume when song ends/pauses
+  audioEl.addEventListener('play', () => {
+    if (bgmEl && !bgmEl.paused) {
+      bgmPausedBySong = true;
+      bgmEl.pause();
+    }
+  });
+  function maybeResumeBgm() {
+    if (bgmUserEnabled && bgmPausedBySong && bgmEl && audioEl.paused) {
+      bgmPausedBySong = false;
+      bgmEl.play().then(syncBgmUi).catch(syncBgmUi);
+    }
+  }
+  audioEl.addEventListener('pause', maybeResumeBgm);
+  audioEl.addEventListener('ended', maybeResumeBgm);
+
   audioEl.preload = 'metadata';
   let playingSongId = null;
   let audioRafId = null;
@@ -3268,7 +3370,10 @@
     });
   }
   startBtnEl.addEventListener('click', () => {
-    if (nickname.trim()) showStep(1);
+    if (nickname.trim()) {
+      if (!bgmUserEnabled) startBgm();
+      showStep(1);
+    }
   });
   document.getElementById('nextFrom1').addEventListener('click', () => showStep(2));
   document.getElementById('nextFrom2').addEventListener('click', () => showStep(3));
