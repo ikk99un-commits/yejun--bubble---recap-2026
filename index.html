@@ -1884,20 +1884,36 @@
     border-color: #6ab6f5;
     box-shadow: 0 4px 14px rgba(74, 142, 240, 0.28);
   }
-  .bgm-btn.playing svg {
-    animation: bgmFloat 1.8s ease-in-out infinite;
+  .bgm-wave rect {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform .25s ease;
   }
-  @keyframes bgmFloat {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-1.5px) scale(1.06); }
+  .bgm-btn.playing .bgm-wave .w1 { animation: bgmWave 0.9s ease-in-out infinite alternate; }
+  .bgm-btn.playing .bgm-wave .w2 { animation: bgmWave 0.72s ease-in-out 0.15s infinite alternate; }
+  .bgm-btn.playing .bgm-wave .w3 { animation: bgmWave 1.05s ease-in-out 0.08s infinite alternate; }
+  .bgm-btn.playing .bgm-wave .w4 { animation: bgmWave 0.8s ease-in-out 0.25s infinite alternate; }
+  @keyframes bgmWave {
+    0% { transform: scaleY(0.32); }
+    100% { transform: scaleY(1); }
   }
   .bgm-btn.is-cover { display: none; }
 </style>
 </head>
 <body>
   <button type="button" class="bgm-btn is-cover" id="bgmToggle" aria-label="BGM 재생/정지" title="BGM">
-    <svg id="bgmIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-    <svg id="bgmIconOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>
+    <svg id="bgmIconOn" class="bgm-wave" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="display:none" aria-hidden="true">
+      <rect class="w1" x="3.5" y="7" width="2.6" height="10" rx="1.3"/>
+      <rect class="w2" x="8.3" y="4" width="2.6" height="16" rx="1.3"/>
+      <rect class="w3" x="13.1" y="6" width="2.6" height="12" rx="1.3"/>
+      <rect class="w4" x="17.9" y="8" width="2.6" height="8" rx="1.3"/>
+    </svg>
+    <svg id="bgmIconOff" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="3.5" y="10.7" width="2.6" height="2.6" rx="1.3"/>
+      <rect x="8.3" y="10.7" width="2.6" height="2.6" rx="1.3"/>
+      <rect x="13.1" y="10.7" width="2.6" height="2.6" rx="1.3"/>
+      <rect x="17.9" y="10.7" width="2.6" height="2.6" rx="1.3"/>
+    </svg>
   </button>
   <audio id="bgmAudio" src="bgm-main.mp3" loop preload="auto"></audio>
   <div class="sky" aria-hidden="true">
