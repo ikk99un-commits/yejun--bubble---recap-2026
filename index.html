@@ -2176,6 +2176,10 @@
         <div id="shareTextWrap" style="display:none;margin:8px 0 12px">
           <p style="font-size:12.5px;color:var(--ink-soft);margin-bottom:6px;text-align:center">아래 내용을 <b>길게 눌러 복사</b>해 공유해 주세요!</p>
           <textarea id="shareTextBox" readonly rows="7" style="width:100%;box-sizing:border-box;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,0.92);color:var(--ink);padding:12px;font-size:13px;line-height:1.5;user-select:text;-webkit-user-select:text;resize:none"></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button type="button" id="copyShareTextBtn" style="flex:1;min-height:40px;border:1px solid rgba(76,134,232,0.28);border-radius:999px;background:rgba(255,255,255,0.9);color:#2f65c4;font-weight:700;font-size:13px;cursor:pointer;">문구 복사</button>
+            <a id="shareXLink" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" style="flex:1;min-height:40px;border-radius:999px;background:#111;color:#fff;font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">𝕏 로 공유하기</a>
+          </div>
         </div>
         <div id="savedPreviewWrap" style="display:none;margin:10px 0 14px;text-align:center">
           <p style="font-size:12.5px;color:var(--ink-soft);margin-bottom:8px">자동 저장이 안 열리면 아래 이미지를 <b>길게 눌러 저장</b>해 주세요!</p>
@@ -4065,8 +4069,28 @@
     const status = document.getElementById('saveStatus');
     const wrap = document.getElementById('shareTextWrap');
     const box = document.getElementById('shareTextBox');
+    const xLink = document.getElementById('shareXLink');
+    const copyBtn = document.getElementById('copyShareTextBtn');
     const shareText = `🫧2026 YEJUN BUBBLE RECAP🫧\n\n#평생예준이손놓지않을사람들의모임\n너도 해보고 공유해줘! \n↓\n26yejunbubble.site`;
     const isDesktop = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    if (xLink) {
+      xLink.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText);
+    }
+    if (copyBtn && !copyBtn.dataset.bound) {
+      copyBtn.dataset.bound = '1';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(shareText);
+          } else if (box) {
+            box.select();
+            document.execCommand('copy');
+          }
+          copyBtn.textContent = '복사 완료!';
+          setTimeout(() => { copyBtn.textContent = '문구 복사'; }, 1800);
+        } catch (_) {}
+      });
+    }
     if (!isDesktop && navigator.share) {
       try {
         await navigator.share({ title: '2026 YEJUN BUBBLE RECAP', text: shareText });
@@ -4079,12 +4103,8 @@
     if (wrap && box) {
       box.value = shareText;
       wrap.style.display = 'block';
-      box.focus();
-      box.select();
     }
-    const xUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText);
-    window.open(xUrl, '_blank', 'noopener,noreferrer');
-    if (status) status.textContent = 'X(트위터) 공유 창을 열었어요!';
+    if (status) status.textContent = t('shareTextOpened');
   }
 
   const shareBtn = document.getElementById('shareResultBtn');
