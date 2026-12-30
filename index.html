@@ -6,6 +6,9 @@
 <meta name="color-scheme" content="light only">
 <meta name="supported-color-schemes" content="light">
 <title>2026 YEJUN BUBBLE RECAP</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <style>
   /*
     Concept exploration:
@@ -330,7 +333,7 @@
   .panel.bubble-mode .screen {
     flex: 0 0 auto;
   }
-  .panel.bubble-mode + .lang-bar {
+  .panel.bubble-mode ~ .lang-bar {
     margin: 18px auto 0;
   }
   .panel.result-mode {
@@ -345,7 +348,7 @@
     overflow: visible;
   }
   .panel.result-mode .panel-deco { display: none; }
-  .panel.result-mode + .lang-bar { margin: 18px auto 0; }
+  .panel.result-mode ~ .lang-bar { margin: 18px auto 0; }
 
   /* Real Bubble-style bottom input bar on cover (#screen-0) */
   .bubble-input-bar {
@@ -1823,8 +1826,8 @@
     border: 1px solid rgba(76, 134, 232, 0.22);
     box-shadow: 0 4px 14px rgba(44, 72, 122, 0.1);
   }
-  .panel.cover-mode + .lang-bar {
-    margin: 26px auto auto;
+  .panel.cover-mode ~ .lang-bar {
+    margin: 10px auto auto;
   }
   .lang-btn {
     border: none;
@@ -1905,18 +1908,13 @@
     font-size: 11px;
     line-height: 1.45;
     color: rgba(47, 59, 79, 0.72);
-    margin: 14px auto -6px;
+    margin: 16px auto 0;
     padding: 0 12px;
     max-width: 440px;
     word-break: keep-all;
   }
   .panel.cover-mode ~ .cover-notice {
     display: block;
-  }
-  @media (min-width: 600px) {
-    .panel.cover-mode ~ .cover-notice {
-      margin: 18px auto -16px;
-    }
   }
 </style>
 </head>
