@@ -1856,8 +1856,8 @@
   /* BGM Toggle Button */
   .bgm-btn {
     position: fixed;
-    bottom: max(16px, calc(12px + env(safe-area-inset-bottom)));
-    right: 14px;
+    bottom: max(18px, calc(14px + env(safe-area-inset-bottom)));
+    right: max(15px, calc(50% - 265px));
     z-index: 900;
     width: 38px;
     height: 38px;
@@ -1872,10 +1872,12 @@
     justify-content: center;
     box-shadow: 0 3px 12px rgba(62, 118, 210, 0.16);
     cursor: pointer;
-    transition: transform .15s ease, background .15s ease, color .15s ease, border-color .15s ease;
+    opacity: 0.6;
+    transition: transform .15s ease, background .15s ease, color .15s ease, border-color .15s ease, opacity .15s ease;
     padding: 0;
   }
-  .bgm-btn:active { transform: scale(0.92); }
+  .bgm-btn:hover { opacity: 0.92; }
+  .bgm-btn:active { transform: scale(0.92); opacity: 0.95; }
   .bgm-btn.playing {
     background: #6ab6f5;
     color: #ffffff;
