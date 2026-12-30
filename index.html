@@ -4065,12 +4065,10 @@
     const status = document.getElementById('saveStatus');
     const wrap = document.getElementById('shareTextWrap');
     const box = document.getElementById('shareTextBox');
-    const text = buildShareText();
-    const url = (window.location.href && /^https?:\/\//.test(window.location.href)) ? window.location.href : '';
-    const payload = url ? text + '\n\n' + url : text;
+    const shareText = `🫧2026 YEJUN BUBBLE RECAP🫧\n\n#평생예준이손놓지않을사람들의모임\n너도 해보고 공유해줘! \n↓\n26yejunbubble.site`;
     if (navigator.share) {
       try {
-        await navigator.share(url ? { title: '2026 Yejun Bubble Awards', text: text, url: url } : { title: '2026 Yejun Bubble Awards', text: text });
+        await navigator.share({ title: '2026 YEJUN BUBBLE RECAP', text: shareText });
         if (status) status.textContent = t('shareOpened');
         return;
       } catch (err) {
@@ -4078,7 +4076,7 @@
       }
     }
     if (wrap && box) {
-      box.value = payload;
+      box.value = shareText;
       wrap.style.display = 'block';
       box.focus();
       box.select();
