@@ -1898,6 +1898,26 @@
     100% { transform: scaleY(1); }
   }
   .bgm-btn.is-cover { display: none; }
+  .cover-notice {
+    display: none;
+    align-self: center;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.45;
+    color: rgba(47, 59, 79, 0.72);
+    margin: 14px auto -6px;
+    padding: 0 12px;
+    max-width: 440px;
+    word-break: keep-all;
+  }
+  .panel.cover-mode ~ .cover-notice {
+    display: block;
+  }
+  @media (min-width: 600px) {
+    .panel.cover-mode ~ .cover-notice {
+      margin: 18px auto -16px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -2155,6 +2175,7 @@
         </div>
       </div>
     </section>
+    <p class="cover-notice" id="coverNotice">※ 선택한 항목은 연말결산 통계를 위해 익명으로 집계됩니다. (닉네임 제외 · 개인정보 수집 없음)</p>
     <div class="lang-bar" id="langBar" role="group" aria-label="Language">
       <button type="button" class="lang-btn" data-lang="ko">한국어</button>
       <button type="button" class="lang-btn" data-lang="en">EN</button>
@@ -2380,6 +2401,7 @@
       commentPh: '',
       tipBubble: '짧은 한마디도 좋아요! 적어 주신 내용은 결과 요약 카드에 위 항목들과 같은 형식으로 예쁘게 담겨요.',
       finishBtn: 'RECAP 완성하기',
+      coverNotice: '※ 선택한 항목은 연말결산 통계를 위해 익명으로 집계됩니다. (닉네임 제외 · 개인정보 수집 없음)',
       resultTitle: '투표가 완성됐어요!',
       resultCardTitle: '2026 YEJUN BUBBLE RECAP',
       saveImgBtn: '이미지로 저장',
@@ -2429,6 +2451,7 @@
       commentPh: '',
       tipBubble: 'Even a short line works! Your message will appear neatly on your result card.',
       finishBtn: 'Complete RECAP',
+      coverNotice: '※ Selections are aggregated anonymously for year-end recap stats. (Nickname excluded · No personal data collected)',
       resultTitle: 'Your vote is complete!',
       resultCardTitle: '2026 YEJUN BUBBLE RECAP',
       saveImgBtn: 'Save as Image',
@@ -2478,6 +2501,7 @@
       commentPh: '',
       tipBubble: '短いひとことでも大丈夫です！結果カードに他の項目と一緒に可愛く表示されます。',
       finishBtn: 'RECAPを完成させる',
+      coverNotice: '※ 選択項目は年末まとめ統計のため匿名で集計されます。（ニックネーム除外・個人情報の収集なし）',
       resultTitle: '投票が完成しました！',
       resultCardTitle: '2026 YEJUN BUBBLE RECAP',
       saveImgBtn: '画像で保存',
@@ -2527,6 +2551,7 @@
       commentPh: '',
       tipBubble: '简短的一句话也可以哦！会和其他选项一起漂亮地显示在结果卡片上。',
       finishBtn: '完成 RECAP',
+      coverNotice: '※ 所选内容将用于年终总结统计并匿名汇总。（不含昵称 · 不收集个人信息）',
       resultTitle: '投票完成啦！',
       resultCardTitle: '2026 YEJUN BUBBLE RECAP',
       saveImgBtn: '保存为图片',
@@ -2602,6 +2627,7 @@
     setHtml('label[for="commentInput"]', t('commentLabel') + ' <span class="opt-tag">' + t('optTag') + '</span>');
     setPh('#commentInput', t('commentPh'));
     setText('#finishBtn', t('finishBtn'));
+    setText('#coverNotice', t('coverNotice'));
 
     setText('#screen-7 .section-head h2', t('resultTitle'));
     setText('#saveImgBtn span', t('saveImgBtn'));
