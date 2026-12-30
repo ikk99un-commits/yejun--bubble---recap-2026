@@ -4066,7 +4066,8 @@
     const wrap = document.getElementById('shareTextWrap');
     const box = document.getElementById('shareTextBox');
     const shareText = `🫧2026 YEJUN BUBBLE RECAP🫧\n\n#평생예준이손놓지않을사람들의모임\n너도 해보고 공유해줘! \n↓\n26yejunbubble.site`;
-    if (navigator.share) {
+    const isDesktop = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    if (!isDesktop && navigator.share) {
       try {
         await navigator.share({ title: '2026 YEJUN BUBBLE RECAP', text: shareText });
         if (status) status.textContent = t('shareOpened');
@@ -4081,7 +4082,9 @@
       box.focus();
       box.select();
     }
-    if (status) status.textContent = t('shareTextOpened');
+    const xUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText);
+    window.open(xUrl, '_blank', 'noopener,noreferrer');
+    if (status) status.textContent = 'X(트위터) 공유 창을 열었어요!';
   }
 
   const shareBtn = document.getElementById('shareResultBtn');
