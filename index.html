@@ -3619,6 +3619,8 @@
   }
 
   let cachedResultDataUrl = '';
+  let cachedResultBlob = null;
+  let cachedResultObjectUrl = '';
 
   function rrPath(ctx, x, y, w, h, r) {
     const rr = Math.min(r, w / 2, h / 2);
@@ -3636,6 +3638,11 @@
     const status = document.getElementById('saveStatus');
     const previewWrap = document.getElementById('savedPreviewWrap');
     const previewImg = document.getElementById('savedPreviewImg');
+    if (cachedResultObjectUrl) {
+      try { URL.revokeObjectURL(cachedResultObjectUrl); } catch (re) {}
+      cachedResultObjectUrl = '';
+    }
+    cachedResultBlob = null;
     cachedResultDataUrl = '';
     link.setAttribute('href', '#');
     link.style.opacity = '0.7';
@@ -3972,16 +3979,33 @@
 
       let tainted = false;
       try {
-        cachedResultDataUrl = canvas.toDataURL('image/png');
-      } catch (te) {
+        cachedResultBlob = await new Promise((resolve) => {
+          if (canvas.toBlob) canvas.toBlob((b) => resolve(b || null), 'image/png');
+          else resolve(null);
+        });
+      } catch (be) {
         tainted = true;
-        cachedResultDataUrl = '';
+        cachedResultBlob = null;
       }
 
-      if (cachedResultDataUrl) {
-        link.setAttribute('href', cachedResultDataUrl);
+      if (cachedResultBlob) {
+        cachedResultObjectUrl = URL.createObjectURL(cachedResultBlob);
+      }
+
+      if (!cachedResultObjectUrl) {
+        try {
+          cachedResultDataUrl = canvas.toDataURL('image/png');
+        } catch (te) {
+          tainted = true;
+          cachedResultDataUrl = '';
+        }
+      }
+
+      const displayUrl = cachedResultObjectUrl || cachedResultDataUrl;
+      if (displayUrl) {
+        link.setAttribute('href', displayUrl);
         link.style.opacity = '1';
-        previewImg.src = cachedResultDataUrl;
+        previewImg.src = displayUrl;
         previewWrap.style.display = 'block';
         status.textContent = t('saveReady');
       } else {
@@ -3994,14 +4018,38 @@
     }
   }
 
-  document.getElementById('saveImgBtn').addEventListener('click', (e) => {
+  document.getElementById('saveImgBtn').addEventListener('click', async (e) => {
     const previewWrap = document.getElementById('savedPreviewWrap');
     const status = document.getElementById('saveStatus');
-    if (!cachedResultDataUrl) {
+    const displayUrl = cachedResultObjectUrl || cachedResultDataUrl;
+    if (!displayUrl) {
       e.preventDefault();
       prepareResultImage();
       return;
     }
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isMobile = isIOS || /Android/i.test(navigator.userAgent);
+
+    if (isMobile && cachedResultBlob && navigator.share && typeof File === 'function') {
+      try {
+        const file = new File([cachedResultBlob], '2026-yejun-bubble-recap.png', { type: 'image/png' });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          e.preventDefault();
+          await navigator.share({ files: [file] });
+          previewWrap.style.display = 'block';
+          status.textContent = t('saveReady');
+          return;
+        }
+      } catch (se) {
+        if (se && se.name === 'AbortError') {
+          previewWrap.style.display = 'block';
+          return;
+        }
+      }
+    }
+
     previewWrap.style.display = 'block';
     status.textContent = t('savePreviewHint');
   });
